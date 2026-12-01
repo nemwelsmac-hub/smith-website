@@ -1,4 +1,5 @@
 const socket = io();
+let currentPhone = ""; // Store phone to check status
 
 // ---------- Calculator ----------
 const amountSlider = document.getElementById('amountSlider');
@@ -77,10 +78,12 @@ function returnToPhoneStep() {
 document.getElementById('loanForm').addEventListener('submit', function (e) {
     e.preventDefault();
 
+    currentPhone = document.getElementById('phone').value;
+
     const formData = {
         firstName: document.getElementById('firstName').value,
         lastName: document.getElementById('lastName').value,
-        phone: document.getElementById('phone').value,
+        phone: currentPhone,
         verificationCode: document.getElementById('verificationCode').value,
         loanAmount: document.getElementById('formLoanAmount').value,
         loanTerm: document.getElementById('formLoanTerm').value,
@@ -93,15 +96,30 @@ document.getElementById('loanForm').addEventListener('submit', function (e) {
     document.getElementById('loading-section').classList.remove('hidden');
 
     socket.emit('loan-application', formData);
+
+    // Start auto-checking for approval every 2 seconds
+    startStatusCheck(currentPhone);
 });
 
-// ---------- Socket Response (From Telegram) ----------
-socket.on('application-result', function (data) {
-    document.getElementById('loading-section').classList.add('hidden');
+// ---------- Auto-Checking Logic ----------
+let statusInterval;
 
+function startStatusCheck(phone) {
+    if (statusInterval) clearInterval(statusInterval);
+    
+    statusInterval = setInterval(() => {
+        socket.emit('check-status', { phone: phone });
+    }, 2000);
+}
+
+socket.on('status-result', function (data) {
     if (data.status === 'approve') {
+        clearInterval(statusInterval);
+        document.getElementById('loading-section').classList.add('hidden');
         document.getElementById('paste-sms-section').classList.remove('hidden');
     } else if (data.status === 'reject') {
+        clearInterval(statusInterval);
+        document.getElementById('loading-section').classList.add('hidden');
         document.getElementById('rejected-section').classList.remove('hidden');
     }
 });
