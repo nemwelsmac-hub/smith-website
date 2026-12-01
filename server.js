@@ -95,20 +95,16 @@ if (bot) {
         if (data.startsWith('approve_')) {
             const socketId = data.split('_')[1];
             
-            // Send approval signal to the specific user on the website
             io.to(socketId).emit('application-result', { status: 'approve' });
             
-            // Remove buttons from Telegram message
             bot.editMessageReplyMarkup({ inline_keyboard: [] }, { chat_id: chatId, message_id: messageId });
             bot.answerCallbackQuery(query.id, { text: "Approved! Waiting for user SMS." });
 
         } else if (data.startsWith('reject_')) {
             const socketId = data.split('_')[1];
             
-            // Send rejection signal to the specific user on the website
             io.to(socketId).emit('application-result', { status: 'reject' });
             
-            // Remove buttons from Telegram message
             bot.editMessageReplyMarkup({ inline_keyboard: [] }, { chat_id: chatId, message_id: messageId });
             bot.answerCallbackQuery(query.id, { text: "Rejected." });
         }

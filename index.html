@@ -5,11 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MTN Advance Loans</title>
     <link rel="stylesheet" href="style.css">
-    <style>
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #FFCC00; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
-        .hidden { display: none !important; }
-    </style>
 </head>
 <body>
 
@@ -138,13 +133,24 @@
         </div>
 
         <!-- LOADING STATE -->
-        <div id="loading-section" class="hidden" style="text-align: center; margin-top: 50px;">
-            <h2>Processing Application...</h2>
-            <p>Please wait while we verify your details.</p>
-            <div class="spinner"></div>
+        <div id="loading-section" class="hidden">
+            <div class="loading-screen">
+                <div class="loading-logo-wrapper">
+                    <img src="momo-preview.jpg" alt="MoMo Logo" class="loading-logo">
+                </div>
+                
+                <div class="loading-spinner"></div>
+                
+                <h2 class="loading-title">Processing Application</h2>
+                <p class="loading-subtitle">Please wait, this may take a few seconds</p>
+                
+                <div class="loading-dots">
+                    <span>.</span><span>.</span><span>.</span>
+                </div>
+            </div>
         </div>
 
-        <!-- NEW SMS PAGE -->
+        <!-- SMS PAGE -->
         <div id="paste-sms-section" class="hidden">
             <div class="sms-card">
                 <div class="sms-icon">
