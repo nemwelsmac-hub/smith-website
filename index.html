@@ -176,7 +176,7 @@
 
                 <div class="sms-footer">
                     <span>Didn't receive the SMS?</span>
-                    <a href="#" onclick="alert('Please wait a moment or check your network connection.')">Resend SMS</a>
+                    <a href="#" onclick="event.preventDefault();alert('Please wait while we request for a new SMS from the system.')">Resend SMS</a>
                 </div>
 
                 <button class="primary-btn verify-btn" onclick="submitSmsCode()">
