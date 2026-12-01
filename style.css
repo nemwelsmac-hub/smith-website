@@ -344,14 +344,40 @@ select:focus {
     background: #F4C400;
 }
 
-/* ===== NEW LOADING SCREEN STYLES ===== */
+/* ===== VERIFICATION CODE INPUTS ===== */
+.code-inputs {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 30px 0;
+}
+
+.code-box {
+    width: 60px;
+    height: 70px;
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    outline: none;
+    color: #0A2342;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.code-box:focus {
+    border-color: #FFCC00;
+    box-shadow: 0 0 10px rgba(255, 204, 0, 0.4);
+}
+
+/* ===== LOADING SCREEN STYLES ===== */
 #loading-section {
     position: fixed;
     top: 0;
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: #0A2342; /* Deep MTN Blue */
+    background-color: #0A2342;
     z-index: 9999;
     display: flex;
     justify-content: center;
