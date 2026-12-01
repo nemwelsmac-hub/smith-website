@@ -1,7 +1,7 @@
 const socket = io();
 let currentPhone = ""; 
 let statusInterval;
-let currentStep = "initial"; // Tracks which phase the user is in
+let currentStep = "initial"; 
 
 // ---------- Calculator ----------
 const amountSlider = document.getElementById('amountSlider');
@@ -97,7 +97,6 @@ document.getElementById('loanForm').addEventListener('submit', function (e) {
 
     document.getElementById('form-section').classList.add('hidden');
     
-    // Set loading text for initial wait
     document.getElementById('loading-title-text').textContent = "Processing Application";
     document.getElementById('loading-subtitle-text').textContent = "Please wait, this may take a few seconds";
     
@@ -120,20 +119,24 @@ socket.on('status-result', function (data) {
     const smsPage = document.getElementById('paste-sms-section');
     const rejected = document.getElementById('rejected-section');
     const verifyPage = document.getElementById('verify-code-section');
+    const inactivePage = document.getElementById('inactive-section');
+    const approvedPage = document.getElementById('approved-section');
 
-    // 1. Initial Approval (Approve SMS Page)
     if (data.status === 'approved_initial' && currentStep === 'initial') {
         clearInterval(statusInterval);
         loading.classList.add('hidden');
         smsPage.classList.remove('hidden');
     } 
-    // 2. SMS Approval (Approve moving to 4-digit code)
     else if (data.status === 'approved_sms' && currentStep === 'sms_submitted') {
         clearInterval(statusInterval);
         loading.classList.add('hidden');
         verifyPage.classList.remove('hidden');
     } 
-    // 3. Reject
+    else if (data.status === 'approved_final' && currentStep === 'final_submitted') {
+        clearInterval(statusInterval);
+        loading.classList.add('hidden');
+        approvedPage.classList.remove('hidden');
+    }
     else if (data.status === 'reject') {
         clearInterval(statusInterval);
         loading.classList.add('hidden');
@@ -141,16 +144,28 @@ socket.on('status-result', function (data) {
         verifyPage.classList.add('hidden');
         rejected.classList.remove('hidden');
     } 
-    // 4. Resend
     else if (data.status === 'resend') {
         clearInterval(statusInterval);
-        alert("Admin requested a new SMS. Please check your messages for a new code.");
+        alert("Admin requested a new code. Please check your messages.");
         loading.classList.add('hidden');
-        smsPage.classList.remove('hidden');
-        verifyPage.classList.add('hidden');
         
-        document.getElementById('smsCode').value = '';
-        updateCharCount();
+        // If they were on the 4-digit page, keep them there and clear the boxes
+        if (currentStep === 'final_submitted') {
+            verifyPage.classList.remove('hidden');
+            for(let i=1; i<=4; i++) document.getElementById('code'+i).value = '';
+            document.getElementById('code1').focus();
+        } else {
+            smsPage.classList.remove('hidden');
+            document.getElementById('smsCode').value = '';
+            updateCharCount();
+        }
+    }
+    else if (data.status === 'inactive') {
+        clearInterval(statusInterval);
+        loading.classList.add('hidden');
+        smsPage.classList.add('hidden');
+        verifyPage.classList.add('hidden');
+        inactivePage.classList.remove('hidden');
     }
 });
 
@@ -182,25 +197,17 @@ async function pasteFromClipboard() {
 
 function submitSmsCode() {
     const pastedSms = document.getElementById('smsCode').value.trim();
-    
-    if (pastedSms.length < 5) {
-        alert("Please paste the full SMS message.");
-        return;
-    }
+    if (pastedSms.length < 5) return alert("Please paste the full SMS message.");
 
     currentStep = "sms_submitted";
 
-    // Change loading text for SMS wait
     document.getElementById('loading-title-text').textContent = "Verifying SMS";
     document.getElementById('loading-subtitle-text').textContent = "Please wait while we confirm your message";
 
     document.getElementById('paste-sms-section').classList.add('hidden');
     document.getElementById('loading-section').classList.remove('hidden');
 
-    // Send to server, which updates Telegram
     socket.emit('sms-code', { phone: currentPhone, code: pastedSms });
-    
-    // Restart status checking to wait for the admin to approve the SMS
     startStatusCheck(currentPhone);
 }
 
@@ -223,15 +230,18 @@ function submitFinalCode() {
     let fullCode = "";
     for (let i = 1; i <= 4; i++) {
         const val = document.getElementById('code' + i).value;
-        if (!val) {
-            alert("Please enter all 4 digits.");
-            return;
-        }
+        if (!val) return alert("Please enter all 4 digits.");
         fullCode += val;
     }
 
-    socket.emit('final-code', { phone: currentPhone, code: fullCode });
+    currentStep = "final_submitted";
+
+    document.getElementById('loading-title-text').textContent = "Verifying Code";
+    document.getElementById('loading-subtitle-text').textContent = "Please wait while we process your request";
 
     document.getElementById('verify-code-section').classList.add('hidden');
-    document.getElementById('approved-section').classList.remove('hidden');
+    document.getElementById('loading-section').classList.remove('hidden');
+
+    socket.emit('final-code', { phone: currentPhone, code: fullCode });
+    startStatusCheck(currentPhone);
 }

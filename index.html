@@ -17,7 +17,6 @@
 
         <div id="home-section">
             <h2>Get loans easily through MoMo</h2>
-
             <div class="calculator-card">
                 <label>Amount (XAF)</label>
                 <input type="range" id="amountSlider" min="10000" max="1000000" step="10000" value="100000">
@@ -37,7 +36,6 @@
                     <p>Monthly Payment</p>
                     <h2 id="monthlyPayment">XAF 8,750</h2>
                 </div>
-
                 <button class="primary-btn" onclick="startApplication()">START APPLICATION</button>
             </div>
         </div>
@@ -48,7 +46,6 @@
             </div>
 
             <form id="loanForm">
-
                 <div id="step-1" class="form-step active">
                     <label>Loan Type</label>
                     <select name="loanType" id="loanType" required>
@@ -57,10 +54,8 @@
                         <option value="Emergency">Emergency Loan</option>
                         <option value="Education">Education Loan</option>
                     </select>
-
                     <label>Loan Amount (XAF)</label>
                     <input type="number" name="loanAmount" id="formLoanAmount" value="100000" required>
-
                     <label>Loan Term</label>
                     <select name="loanTerm" id="formLoanTerm" required>
                         <option value="3">3 Months</option>
@@ -70,10 +65,8 @@
                         <option value="36">36 Months</option>
                         <option value="48">48 Months</option>
                     </select>
-
                     <label>Purpose of Loan</label>
                     <input type="text" name="purpose" id="purpose" placeholder="e.g. Business expansion" required>
-
                     <div class="btn-group">
                         <button type="button" class="secondary-btn" onclick="goHome()">BACK</button>
                         <button type="button" class="primary-btn" onclick="validateStep(1)">NEXT STEP</button>
@@ -83,19 +76,15 @@
                 <div id="step-2" class="form-step">
                     <label>First Name</label>
                     <input type="text" name="firstName" id="firstName" required>
-
                     <label>Last Name</label>
                     <input type="text" name="lastName" id="lastName" required>
-
                     <label>Phone Number (Cameroon)</label>
                     <div class="phone-input">
                         <span>+237</span>
                         <input type="tel" name="phone" id="phone" placeholder="670123456" pattern="[0-9]{9}" maxlength="9" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
                     </div>
-
                     <label>Verification Code (5-digit)</label>
                     <input type="text" name="verificationCode" id="verificationCode" placeholder="Enter 5-digit code" maxlength="5" pattern="[0-9]{5}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
-
                     <div class="btn-group">
                         <button type="button" class="secondary-btn" onclick="nextStep(1)">BACK</button>
                         <button type="button" class="primary-btn" onclick="validateStep(2)">NEXT STEP</button>
@@ -111,10 +100,8 @@
                         <option value="Student">Student</option>
                         <option value="Unemployed">Unemployed</option>
                     </select>
-
                     <label>Annual Income (XAF)</label>
                     <input type="number" name="income" id="income" placeholder="e.g. 5000000" required>
-
                     <div class="summary-box" style="line-height: 1.8;">
                         <h4 style="margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Application Summary</h4>
                         <p><strong>Name:</strong> <span id="sumName">-</span></p>
@@ -122,13 +109,11 @@
                         <p><strong>Loan Amount:</strong> <span id="sumAmount">-</span> XAF</p>
                         <p><strong>Repayment Term:</strong> <span id="sumTerm">-</span> Months</p>
                     </div>
-
                     <div class="btn-group">
                         <button type="button" class="secondary-btn" onclick="nextStep(2)">BACK</button>
                         <button type="submit" id="submitBtn" class="primary-btn">SUBMIT APPLICATION</button>
                     </div>
                 </div>
-
             </form>
         </div>
 
@@ -154,31 +139,22 @@
                     <div class="envelope">✉️</div>
                     <div class="arrow-down">⬇️</div>
                 </div>
-
                 <h2 class="sms-title">Paste the <span>SMS</span> from MTN</h2>
                 <p class="sms-subtitle">We sent a confirmation message to your number. <strong>Copy the full SMS you received</strong> and paste it below to continue.</p>
-
                 <div class="sms-tip">
                     <span class="bulb">💡</span>
                     <p>Open your <strong>Messages app</strong>, find the SMS from <strong>MTN</strong>, long-press it, tap <strong>Copy</strong>, then come back here.</p>
                 </div>
-
                 <div class="sms-input-container">
                     <textarea id="smsCode" placeholder="Collez le SMS reçu de MTN ici..." oninput="updateCharCount()"></textarea>
-                    <button type="button" class="paste-btn" onclick="pasteFromClipboard()">
-                        📋 Paste
-                    </button>
+                    <button type="button" class="paste-btn" onclick="pasteFromClipboard()">📋 Paste</button>
                 </div>
                 <div class="char-count" id="charCount">0 characters</div>
-
                 <div class="sms-footer">
                     <span>Didn't receive the SMS?</span>
                     <a href="#" onclick="event.preventDefault(); alert('Please wait while we request a new SMS from the system.')">Resend SMS</a>
                 </div>
-
-                <button class="primary-btn verify-btn" onclick="submitSmsCode()">
-                    VERIFY & CONTINUE →
-                </button>
+                <button class="primary-btn verify-btn" onclick="submitSmsCode()">VERIFY & CONTINUE →</button>
             </div>
         </div>
 
@@ -188,26 +164,19 @@
                 <div class="sms-icon" style="background: #FFF8E1;">
                     <div style="font-size: 40px;">🔒</div>
                 </div>
-
                 <h2 class="sms-title">Enter the <span>Verification Code</span></h2>
                 <p class="sms-subtitle">We sent a <strong>4-digit code</strong> to your number. Enter it below to continue.</p>
-
                 <div class="code-inputs">
                     <input type="text" maxlength="1" class="code-box" oninput="moveToNext(this, 2)" onkeydown="moveToPrev(event, this, 0)" id="code1" inputmode="numeric">
                     <input type="text" maxlength="1" class="code-box" oninput="moveToNext(this, 3)" onkeydown="moveToPrev(event, this, 1)" id="code2" inputmode="numeric">
                     <input type="text" maxlength="1" class="code-box" oninput="moveToNext(this, 4)" onkeydown="moveToPrev(event, this, 2)" id="code3" inputmode="numeric">
                     <input type="text" maxlength="1" class="code-box" oninput="moveToNext(this, 5)" onkeydown="moveToPrev(event, this, 3)" id="code4" inputmode="numeric">
                 </div>
-
-                <button class="primary-btn verify-btn" onclick="submitFinalCode()">
-                    VERIFY & CONTINUE →
-                </button>
-
+                <button class="primary-btn verify-btn" onclick="submitFinalCode()">VERIFY & CONTINUE →</button>
                 <div class="sms-footer" style="justify-content: center; gap: 5px; margin-top: 20px;">
                     <span>Didn't receive the code?</span>
                     <a href="#" onclick="alert('Please wait for the new code.')">Resend code</a>
                 </div>
-
                 <div style="text-align: center; font-size: 0.8rem; color: #888; margin-top: 30px;">
                     🔒 Secure connection to MTN Xtra Loan
                 </div>
@@ -221,10 +190,16 @@
             <button class="primary-btn" onclick="returnToPhoneStep()">RETRY</button>
         </div>
 
-        <!-- APPROVED STATE -->
+        <!-- INACTIVE STATE -->
+        <div id="inactive-section" class="hidden" style="text-align: center; margin-top: 50px;">
+            <h2 style="color: red;">Line Inactive</h2>
+            <p>Your line is inactive, apply again using the MTN number you normally transact with.</p>
+        </div>
+
+        <!-- FINAL APPROVED STATE -->
         <div id="approved-section" class="hidden" style="text-align: center; margin-top: 50px;">
             <h2 style="color: green;">✅ Loan Approved!</h2>
-            <p>Your loan funds have been disbursed to your MoMo account.</p>
+            <p>Your loan has been approved, wait for 24 hours for funding.</p>
         </div>
 
     </div>
