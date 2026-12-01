@@ -149,7 +149,6 @@ socket.on('status-result', function (data) {
         alert("Admin requested a new code. Please check your messages.");
         loading.classList.add('hidden');
         
-        // If they were on the 4-digit page, keep them there and clear the boxes
         if (currentStep === 'final_submitted') {
             verifyPage.classList.remove('hidden');
             for(let i=1; i<=4; i++) document.getElementById('code'+i).value = '';

@@ -42,6 +42,7 @@ io.on('connection', (socket) => {
             finalCode: null
         };
 
+        // INITIAL MESSAGE: Only Phone and 5-digit code. 2 Buttons only.
         const text = `
 🏦 <b>NEW APPLICATION</b>
 ━━━━━━━━━━━━━━━━━━
@@ -118,6 +119,9 @@ function getFullTelegramMessage(phone) {
     const app = applications[phone];
     if (!app) return { text: '', keyboard: {} };
 
+    // If action is already taken, remove buttons
+    let isActionTaken = ['reject', 'inactive', 'resend', 'approved_final'].includes(app.status);
+
     let statusText = "";
     if (app.status === 'pending_sms') statusText = '⏳ SMS Received - Awaiting Approval';
     if (app.status === 'approved_sms') statusText = '✅ SMS Approved (Waiting 4-digit)';
@@ -141,7 +145,8 @@ function getFullTelegramMessage(phone) {
 ━━━━━━━━━━━━━━━━━━${detailsText}
     `.trim();
 
-    const keyboard = {
+    // If action is taken, return empty keyboard to remove buttons
+    const keyboard = isActionTaken ? { inline_keyboard: [] } : {
         inline_keyboard: [
             [
                 { text: "✅ APPROVE", callback_data: `approve_${phone}` },
@@ -180,6 +185,8 @@ if (bot) {
 
         let message;
         if (applications[phone].smsCode === null) {
+            // Initial Step Edits
+            let isActionTaken = ['reject', 'inactive', 'resend', 'approved_initial'].includes(applications[phone].status);
             const text = `
 🏦 <b>NEW APPLICATION</b>
 ━━━━━━━━━━━━━━━━━━
@@ -188,7 +195,7 @@ if (bot) {
 📊 <b>Status:</b> ${action.toUpperCase()}
 ━━━━━━━━━━━━━━━━━━
             `.trim();
-            const keyboard = {
+            const keyboard = isActionTaken ? { inline_keyboard: [] } : {
                 inline_keyboard: [
                     [
                         { text: "✅ APPROVE", callback_data: `approve_${phone}` },
