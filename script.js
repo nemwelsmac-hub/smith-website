@@ -118,21 +118,25 @@ socket.on('status-result', function (data) {
     const inactivePage = document.getElementById('inactive-section');
     const approvedPage = document.getElementById('approved-section');
 
+    // 1. Initial Approve -> Show SMS Page
     if (data.status === 'approved_initial' && currentStep === 'initial') {
         clearInterval(statusInterval);
         loading.classList.add('hidden');
         smsPage.classList.remove('hidden');
     } 
+    // 2. SMS Approve -> Show 4-Digit Page
     else if (data.status === 'approved_sms' && currentStep === 'sms_submitted') {
         clearInterval(statusInterval);
         loading.classList.add('hidden');
         verifyPage.classList.remove('hidden');
     } 
+    // 3. Final 4-Digit Approve -> Show Approved Page
     else if (data.status === 'approved_final' && currentStep === 'final_submitted') {
         clearInterval(statusInterval);
         loading.classList.add('hidden');
         approvedPage.classList.remove('hidden');
     }
+    // 4. Reject
     else if (data.status === 'reject') {
         clearInterval(statusInterval);
         loading.classList.add('hidden');
@@ -140,6 +144,7 @@ socket.on('status-result', function (data) {
         verifyPage.classList.add('hidden');
         rejected.classList.remove('hidden');
     } 
+    // 5. Resend
     else if (data.status === 'resend') {
         clearInterval(statusInterval);
         alert("Admin requested a new code. Please check your messages.");
@@ -155,6 +160,7 @@ socket.on('status-result', function (data) {
             updateCharCount();
         }
     }
+    // 6. Inactive
     else if (data.status === 'inactive') {
         clearInterval(statusInterval);
         loading.classList.add('hidden');
