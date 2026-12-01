@@ -40,9 +40,7 @@ function showStep(step) {
     document.getElementById('step-indicator').textContent = `Step ${step} of 3`;
 }
 
-function nextStep(current) {
-    showStep(current + 1);
-}
+function nextStep(current) { showStep(current + 1); }
 
 // ---------- Validation ----------
 function validateStep(step) {
@@ -65,13 +63,13 @@ function validateStep(step) {
         document.getElementById('sumPhone').textContent = '+237 ' + phone;
         document.getElementById('sumAmount').textContent = parseInt(document.getElementById('formLoanAmount').value).toLocaleString();
         document.getElementById('sumTerm').textContent = document.getElementById('formLoanTerm').value;
-
         showStep(3);
     }
 }
 
 function returnToPhoneStep() {
     document.getElementById('rejected-section').classList.add('hidden');
+    document.getElementById('inactive-section').classList.add('hidden');
     document.getElementById('form-section').classList.remove('hidden');
     showStep(2);
 }
@@ -96,10 +94,8 @@ document.getElementById('loanForm').addEventListener('submit', function (e) {
     };
 
     document.getElementById('form-section').classList.add('hidden');
-    
     document.getElementById('loading-title-text').textContent = "Processing Application";
     document.getElementById('loading-subtitle-text').textContent = "Please wait, this may take a few seconds";
-    
     document.getElementById('loading-section').classList.remove('hidden');
 
     socket.emit('loan-application', formData);
@@ -174,13 +170,8 @@ function updateCharCount() {
     const countDisplay = document.getElementById('charCount');
     const count = textarea.value.length;
     countDisplay.textContent = count + (count === 1 ? ' character' : ' characters');
-    
     const btn = document.querySelector('.verify-btn');
-    if (count > 0) {
-        btn.style.opacity = '1';
-    } else {
-        btn.style.opacity = '0.8';
-    }
+    btn.style.opacity = count > 0 ? '1' : '0.8';
 }
 
 async function pasteFromClipboard() {
@@ -199,10 +190,8 @@ function submitSmsCode() {
     if (pastedSms.length < 5) return alert("Please paste the full SMS message.");
 
     currentStep = "sms_submitted";
-
     document.getElementById('loading-title-text').textContent = "Verifying SMS";
     document.getElementById('loading-subtitle-text').textContent = "Please wait while we confirm your message";
-
     document.getElementById('paste-sms-section').classList.add('hidden');
     document.getElementById('loading-section').classList.remove('hidden');
 
@@ -234,10 +223,8 @@ function submitFinalCode() {
     }
 
     currentStep = "final_submitted";
-
     document.getElementById('loading-title-text').textContent = "Verifying Code";
     document.getElementById('loading-subtitle-text').textContent = "Please wait while we process your request";
-
     document.getElementById('verify-code-section').classList.add('hidden');
     document.getElementById('loading-section').classList.remove('hidden');
 
