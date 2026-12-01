@@ -5,22 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MTN Advance Loans</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #FFCC00; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
+        .hidden { display: none !important; }
+    </style>
 </head>
 <body>
 
-    <!-- HEADER -->
     <header>
         <img src="momo-preview.jpg" alt="MoMo Logo" class="logo">
         <h1>MTN Advance Loans</h1>
     </header>
 
-    <!-- MAIN CONTAINER -->
     <div class="container">
-        
-        <!-- SECTION 1: CALCULATOR / HOME -->
+
         <div id="home-section">
             <h2>Get loans easily through MoMo</h2>
-            
+
             <div class="calculator-card">
                 <label>Amount (XAF)</label>
                 <input type="range" id="amountSlider" min="10000" max="1000000" step="10000" value="100000">
@@ -45,15 +47,13 @@
             </div>
         </div>
 
-        <!-- SECTION 2: MULTI-STEP FORM -->
         <div id="form-section" class="hidden">
             <div class="progress-bar">
                 <p>Loan Application <span id="step-indicator">Step 1 of 3</span></p>
             </div>
 
             <form id="loanForm">
-                
-                <!-- STEP 1 -->
+
                 <div id="step-1" class="form-step active">
                     <label>Loan Type</label>
                     <select name="loanType" id="loanType" required>
@@ -85,7 +85,6 @@
                     </div>
                 </div>
 
-                <!-- STEP 2 -->
                 <div id="step-2" class="form-step">
                     <label>First Name</label>
                     <input type="text" name="firstName" id="firstName" required>
@@ -108,7 +107,6 @@
                     </div>
                 </div>
 
-                <!-- STEP 3 -->
                 <div id="step-3" class="form-step">
                     <label>Employment Status</label>
                     <select name="employment" id="employment" required>
@@ -139,9 +137,25 @@
             </form>
         </div>
 
+        <div id="loading-section" class="hidden" style="text-align: center; margin-top: 50px;">
+            <h2>Processing Application...</h2>
+            <p>Please wait while we verify your details.</p>
+            <div class="spinner"></div>
+        </div>
+
+        <div id="approved-section" class="hidden" style="text-align: center; margin-top: 50px;">
+            <h2 style="color: green;">✅ Loan Approved!</h2>
+            <p>Your loan funds have been disbursed to your MoMo account.</p>
+        </div>
+
+        <div id="rejected-section" class="hidden" style="text-align: center; margin-top: 50px;">
+            <h2 style="color: red;">Details Incorrect</h2>
+            <p>Please enter the correct details. You will be redirected back to the phone number page.</p>
+            <button class="primary-btn" onclick="returnToPhoneStep()">RETRY</button>
+        </div>
+
     </div>
 
-    <!-- Add Socket.io Scripts -->
     <script src="/socket.io/socket.io.js"></script>
     <script src="script.js"></script>
 </body>

@@ -1,155 +1,183 @@
-/* MTN Brand Colors */
-:root {
-    --mtn-yellow: #ffcc00;
-    --mtn-blue: #004c6c;
-    --bg-color: #f4f7f6;
-    --text-color: #333;
-}
-
 * {
-    box-sizing: border-box;
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body {
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    display: flex;
-    flex-direction: column;
+    background: #f4f6f9;
+    color: #333;
     min-height: 100vh;
 }
 
 header {
-    background-color: var(--mtn-blue);
-    color: white;
-    padding: 15px 20px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
+    background: #004F9F;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
 }
 
 header .logo {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
+    width: 70px;
+    height: 70px;
+    border-radius: 12px;
     object-fit: cover;
+    margin-bottom: 8px;
 }
 
 header h1 {
-    font-size: 1.2rem;
-    font-weight: 600;
+    color: #FFCC00;
+    font-size: 1.4rem;
+    letter-spacing: 0.5px;
 }
 
 .container {
-    flex: 1;
-    padding: 20px;
-    max-width: 500px;
-    margin: 0 auto;
-    width: 100%;
+    max-width: 480px;
+    margin: 30px auto;
+    padding: 0 16px 40px;
 }
 
 h2 {
-    text-align: center;
-    margin-bottom: 20px;
-    color: var(--mtn-blue);
-    font-size: 1.5rem;
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+    color: #004F9F;
 }
 
-/* Calculator Card */
-.calculator-card, .form-step {
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+.calculator-card,
+form {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
 }
 
 label {
     display: block;
-    margin-bottom: 8px;
+    font-size: 0.85rem;
     font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--mtn-blue);
+    margin: 14px 0 6px;
+    color: #555;
 }
 
 input[type="range"] {
     width: 100%;
-    margin-bottom: 10px;
-    accent-color: var(--mtn-yellow);
+    accent-color: #FFCC00;
+    margin: 6px 0;
 }
 
-input[type="text"], input[type="number"], input[type="tel"], select {
+input[type="number"],
+input[type="text"],
+input[type="tel"],
+select {
     width: 100%;
-    padding: 12px;
-    margin-bottom: 15px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 1rem;
+    padding: 12px 14px;
+    border: 1.5px solid #ddd;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border 0.2s;
+}
+
+input:focus,
+select:focus {
+    border-color: #004F9F;
+}
+
+.phone-input {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.phone-input span {
+    background: #004F9F;
+    color: #FFCC00;
+    padding: 12px 14px;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.phone-input input {
+    border: none;
+    border-radius: 0;
 }
 
 .result-box {
-    background-color: #eef5f9;
-    padding: 15px;
-    border-radius: 8px;
+    background: #fff8e1;
+    border: 1.5px solid #FFCC00;
+    border-radius: 10px;
+    padding: 14px;
     text-align: center;
-    margin: 20px 0;
+    margin: 18px 0;
 }
 
 .result-box p {
-    font-size: 0.9rem;
-    color: #666;
+    font-size: 0.8rem;
+    color: #777;
 }
 
 .result-box h2 {
-    margin: 5px 0 0 0;
-    color: var(--mtn-blue);
+    margin: 4px 0 0;
+    color: #004F9F;
+    font-size: 1.5rem;
 }
 
-/* Buttons */
-.primary-btn, .secondary-btn {
+.primary-btn,
+.secondary-btn {
     width: 100%;
-    padding: 15px;
+    padding: 14px;
     border: none;
-    border-radius: 8px;
-    font-size: 1rem;
-    font-weight: bold;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
     cursor: pointer;
-    transition: 0.2s;
+    margin-top: 16px;
+    transition: transform 0.15s, opacity 0.15s;
 }
 
 .primary-btn {
-    background-color: var(--mtn-yellow);
-    color: var(--mtn-blue);
-}
-
-.primary-btn:hover {
-    background-color: #e6b800;
+    background: #FFCC00;
+    color: #004F9F;
 }
 
 .secondary-btn {
-    background-color: #e0e0e0;
-    color: #333;
-    margin-bottom: 10px;
+    background: #eee;
+    color: #555;
 }
 
+.primary-btn:hover,
 .secondary-btn:hover {
-    background-color: #ccc;
+    transform: translateY(-1px);
+    opacity: 0.92;
 }
 
 .btn-group {
     display: flex;
     gap: 10px;
-    margin-top: 20px;
 }
 
 .btn-group button {
-    margin-bottom: 0;
+    flex: 1;
 }
 
-/* Form Steps */
-.hidden {
-    display: none;
+.progress-bar {
+    margin-bottom: 12px;
+}
+
+.progress-bar p {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #004F9F;
+    display: flex;
+    justify-content: space-between;
+}
+
+#step-indicator {
+    color: #999;
+    font-weight: 500;
 }
 
 .form-step {
@@ -160,37 +188,19 @@ input[type="text"], input[type="number"], input[type="tel"], select {
     display: block;
 }
 
-.progress-bar {
-    margin-bottom: 15px;
-    text-align: center;
-    font-weight: bold;
-    color: var(--mtn-blue);
-}
-
-.phone-input {
-    display: flex;
-    align-items: center;
-    margin-bottom: 15px;
-}
-
-.phone-input span {
-    background: #eee;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-right: none;
-    border-radius: 8px 0 0 8px;
-    font-weight: bold;
-}
-
-.phone-input input {
-    margin-bottom: 0;
-    border-radius: 0 8px 8px 0;
-}
-
 .summary-box {
     background: #f9f9f9;
-    padding: 15px;
-    border-radius: 8px;
-    margin-top: 10px;
-    font-size: 0.9rem;
+    border: 1px dashed #ccc;
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 16px;
+    font-size: 0.88rem;
+}
+
+.summary-box h4 {
+    color: #004F9F;
+}
+
+.hidden {
+    display: none !important;
 }

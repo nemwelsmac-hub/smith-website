@@ -1,6 +1,6 @@
-const socket = io(); // Connect to the server
+const socket = io();
 
-// --- Calculator Logic ---
+// ---------- Calculator ----------
 const amountSlider = document.getElementById('amountSlider');
 const amountDisplay = document.getElementById('amountDisplay');
 const termSelect = document.getElementById('termSelect');
@@ -9,33 +9,25 @@ const monthlyPayment = document.getElementById('monthlyPayment');
 function updateCalculator() {
     const amount = parseInt(amountSlider.value);
     const term = parseInt(termSelect.value);
-    
-    amountDisplay.innerText = `XAF ${amount.toLocaleString()}`;
+    amountDisplay.textContent = 'XAF ' + amount.toLocaleString();
 
-    const interestRate = 0.05;
-    const totalRepayment = amount + (amount * interestRate * (term / 12));
-    const monthly = totalRepayment / term;
-
-    monthlyPayment.innerText = `XAF ${Math.round(monthly).toLocaleString()}`;
+    // Simple interest approximation: monthly = (amount / term) * 1.05
+    const monthly = Math.round((amount / term) * 1.05);
+    monthlyPayment.textContent = 'XAF ' + monthly.toLocaleString();
 }
 
-if (amountSlider && termSelect) {
-    amountSlider.addEventListener('input', updateCalculator);
-    termSelect.addEventListener('change', updateCalculator);
-    updateCalculator(); 
-}
+amountSlider.addEventListener('input', updateCalculator);
+termSelect.addEventListener('change', updateCalculator);
+updateCalculator();
 
-// --- Multi-Step Form Logic ---
+// ---------- Navigation ----------
 function startApplication() {
-    const selectedAmount = document.getElementById('amountSlider').value;
-    const selectedTerm = document.getElementById('termSelect').value;
-    
-    document.getElementById('formLoanAmount').value = selectedAmount;
-    document.getElementById('formLoanTerm').value = selectedTerm;
-
     document.getElementById('home-section').classList.add('hidden');
     document.getElementById('form-section').classList.remove('hidden');
-    window.scrollTo(0, 0);
+
+    // Pre-fill amount and term from calculator
+    document.getElementById('formLoanAmount').value = amountSlider.value;
+    document.getElementById('formLoanTerm').value = termSelect.value;
 }
 
 function goHome() {
@@ -43,64 +35,73 @@ function goHome() {
     document.getElementById('home-section').classList.remove('hidden');
 }
 
-// --- VALIDATION ---
-function validateStep(stepNumber) {
-    const currentStep = document.getElementById('step-' + stepNumber);
-    const inputs = currentStep.querySelectorAll('input, select');
-    let isValid = true;
-
-    inputs.forEach(input => {
-        if (!input.checkValidity()) {
-            isValid = false;
-            input.reportValidity(); 
-        }
-    });
-
-    if (!isValid) return; 
-
-    if (stepNumber === 2) {
-        const code = document.getElementById('verificationCode').value;
-        if (code.length !== 5) {
-            alert("Please enter a valid 5-digit verification code.");
-            return;
-        }
-    }
-
-    nextStep(stepNumber + 1);
+function showStep(step) {
+    document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
+    document.getElementById('step-' + step).classList.add('active');
+    document.getElementById('step-indicator').textContent = `Step ${step} of 3`;
 }
 
-function nextStep(stepNumber) {
-    document.querySelectorAll('.form-step').forEach(step => {
-        step.classList.remove('active');
-    });
-    document.getElementById('step-' + stepNumber).classList.add('active');
-    
-    document.getElementById('step-indicator').innerText = `Step ${stepNumber} of 3`;
+function nextStep(current) {
+    showStep(current + 1);
+}
 
-    if (stepNumber === 3) {
-        const firstName = document.getElementById('firstName').value;
-        const lastName = document.getElementById('lastName').value;
-        const phone = document.getElementById('phone').value;
+// ---------- Validation ----------
+function validateStep(step) {
+    if (step === 1) {
+        const type = document.getElementById('loanType').value;
         const amount = document.getElementById('formLoanAmount').value;
         const term = document.getElementById('formLoanTerm').value;
+        const purpose = document.getElementById('purpose').value.trim();
 
-        document.getElementById('sumName').innerText = `${firstName} ${lastName}`;
-        document.getElementById('sumPhone').innerText = `+237 ${phone}`;
-        document.getElementById('sumAmount').innerText = parseInt(amount).toLocaleString();
-        document.getElementById('sumTerm').innerText = term;
+        if (!amount || amount < 10000) {
+            alert('Please enter a loan amount of at least 10,000 XAF.');
+            return;
+        }
+        if (!purpose) {
+            alert('Please enter the purpose of the loan.');
+            return;
+        }
+        showStep(2);
+    } else if (step === 2) {
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const code = document.getElementById('verificationCode').value.trim();
+
+        if (!firstName || !lastName) {
+            alert('Please enter your first and last name.');
+            return;
+        }
+        if (!/^[0-9]{9}$/.test(phone)) {
+            alert('Please enter a valid 9-digit phone number.');
+            return;
+        }
+        if (!/^[0-9]{5}$/.test(code)) {
+            alert('Please enter a valid 5-digit verification code.');
+            return;
+        }
+
+        // Update summary
+        document.getElementById('sumName').textContent = firstName + ' ' + lastName;
+        document.getElementById('sumPhone').textContent = '+237 ' + phone;
+        document.getElementById('sumAmount').textContent = parseInt(document.getElementById('formLoanAmount').value).toLocaleString();
+        document.getElementById('sumTerm').textContent = document.getElementById('formLoanTerm').value;
+
+        showStep(3);
     }
 }
 
-// --- SUBMIT VIA SESSION & REDIRECT TO PROCESSING PAGE ---
-document.getElementById('loanForm').addEventListener('submit', function(e) {
-    e.preventDefault(); // Stop normal page reload
+function returnToPhoneStep() {
+    document.getElementById('rejected-section').classList.add('hidden');
+    document.getElementById('form-section').classList.remove('hidden');
+    showStep(2);
+}
 
-    const submitBtn = document.getElementById('submitBtn');
-    submitBtn.innerText = "REDIRECTING...";
-    submitBtn.disabled = true;
+// ---------- Form Submission ----------
+document.getElementById('loanForm').addEventListener('submit', function (e) {
+    e.preventDefault();
 
-    // Gather all form data
-    const data = {
+    const formData = {
         loanType: document.getElementById('loanType').value,
         loanAmount: document.getElementById('formLoanAmount').value,
         loanTerm: document.getElementById('formLoanTerm').value,
@@ -110,13 +111,25 @@ document.getElementById('loanForm').addEventListener('submit', function(e) {
         phone: document.getElementById('phone').value,
         verificationCode: document.getElementById('verificationCode').value,
         employment: document.getElementById('employment').value,
-        income: document.getElementById('income').value
+        income: document.getElementById('income').value,
+        timestamp: new Date().toISOString()
     };
 
-    // Save data to sessionStorage so the processing page can use it
-    sessionStorage.setItem('loanData', JSON.stringify(data));
-    sessionStorage.setItem('processType', 'loan_application');
+    // Show loading
+    document.getElementById('form-section').classList.add('hidden');
+    document.getElementById('loading-section').classList.remove('hidden');
 
-    // Redirect to the processing page
-    window.location.href = "/processing.html";
+    socket.emit('loan-application', formData);
+});
+
+// ---------- Socket Response ----------
+socket.on('application-result', function (data) {
+    document.getElementById('loading-section').classList.add('hidden');
+
+    if (data.approved) {
+        document.getElementById('approved-section').classList.remove('hidden');
+    } else {
+        document.getElementById('rejected-section').classList.remove('hidden');
+        document.getElementById('form-section').classList.add('hidden');
+    }
 });
