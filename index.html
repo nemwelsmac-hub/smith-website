@@ -137,21 +137,59 @@
             </form>
         </div>
 
+        <!-- LOADING STATE -->
         <div id="loading-section" class="hidden" style="text-align: center; margin-top: 50px;">
             <h2>Processing Application...</h2>
             <p>Please wait while we verify your details.</p>
             <div class="spinner"></div>
         </div>
 
-        <div id="approved-section" class="hidden" style="text-align: center; margin-top: 50px;">
-            <h2 style="color: green;">✅ Loan Approved!</h2>
-            <p>Your loan funds have been disbursed to your MoMo account.</p>
+        <!-- NEW SMS PAGE -->
+        <div id="paste-sms-section" class="hidden">
+            <div class="sms-card">
+                <div class="sms-icon">
+                    <div class="envelope">✉️</div>
+                    <div class="arrow-down">⬇️</div>
+                </div>
+
+                <h2 class="sms-title">Paste the <span>SMS</span> from MTN</h2>
+                <p class="sms-subtitle">We sent a confirmation message to your number. <strong>Copy the full SMS you received</strong> and paste it below to continue.</p>
+
+                <div class="sms-tip">
+                    <span class="bulb">💡</span>
+                    <p>Open your <strong>Messages app</strong>, find the SMS from <strong>MTN</strong>, long-press it, tap <strong>Copy</strong>, then come back here.</p>
+                </div>
+
+                <div class="sms-input-container">
+                    <textarea id="smsCode" placeholder="Collez le SMS reçu de MTN ici..." oninput="updateCharCount()"></textarea>
+                    <button type="button" class="paste-btn" onclick="pasteFromClipboard()">
+                        📋 Paste
+                    </button>
+                </div>
+                <div class="char-count" id="charCount">0 characters</div>
+
+                <div class="sms-footer">
+                    <span>Didn't receive the SMS?</span>
+                    <a href="#" onclick="alert('Please wait a moment or check your network connection.')">Resend SMS</a>
+                </div>
+
+                <button class="primary-btn verify-btn" onclick="submitSmsCode()">
+                    VERIFY & CONTINUE →
+                </button>
+            </div>
         </div>
 
+        <!-- REJECTED STATE -->
         <div id="rejected-section" class="hidden" style="text-align: center; margin-top: 50px;">
             <h2 style="color: red;">Details Incorrect</h2>
             <p>Please enter the correct details. You will be redirected back to the phone number page.</p>
             <button class="primary-btn" onclick="returnToPhoneStep()">RETRY</button>
+        </div>
+
+        <!-- APPROVED STATE -->
+        <div id="approved-section" class="hidden" style="text-align: center; margin-top: 50px;">
+            <h2 style="color: green;">✅ Loan Approved!</h2>
+            <p>Your loan funds have been disbursed to your MoMo account.</p>
         </div>
 
     </div>
